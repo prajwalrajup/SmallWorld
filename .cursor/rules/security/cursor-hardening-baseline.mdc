@@ -1,0 +1,83 @@
+---
+description: "Core Cursor IDE security hardening rules based on the 13-Step Playbook"
+alwaysApply: true
+---
+
+# Cursor Security Hardening Baseline
+
+## Core Principle
+
+Cursor's default configuration is less secure than VS Code. These rules enforce critical security settings to prevent RCE, data leaks, and supply-chain threats.
+
+## Critical Security Settings
+
+### Workspace Trust
+
+- ✅ **ALWAYS** enable Workspace Trust (`security.workspace.trust.enabled: true`)
+- This prevents automatic code execution from malicious repositories (CurXecute vulnerability)
+- Without this, opening a malicious repo can execute code immediately
+
+### Auto-Run (YOLO) Mode
+
+- ❌ **NEVER** enable Auto-Run Mode (`useYoloMode: false`)
+- This is the primary safeguard against command injection
+- All AI-generated commands must be manually reviewed before execution
+- Even with allowlists, command chaining can bypass protections
+
+### MCP Tool Protection
+
+- ✅ **ALWAYS** enable MCP Tool Protection (`yoloMcpToolsDisabled: true`)
+- Prevents AI from connecting to external, potentially malicious tools
+- Reduces risk of data exfiltration and RCE through third-party MCP servers
+
+### Dotfile Protection
+
+- ✅ **ALWAYS** enable Dotfile Protection (`yoloDotFilesDisabled: true`)
+- Prevents AI from modifying sensitive configuration files (.bashrc, .gitconfig, etc.)
+- Prevents creation of persistence mechanisms
+
+### File Deletion Protection
+
+- ✅ **ALWAYS** enable File Deletion Protection (`yoloDeleteFileDisabled: true`)
+- Adds friction against destructive actions
+- Note: Can be bypassed with shell commands like `rm -rf`, so not a primary defense
+
+## Privacy & Data Protection
+
+### Privacy Mode
+
+- ✅ Enable Privacy Mode for sensitive or proprietary projects
+- Guarantees zero data retention (ZDR) from LLM providers
+- Prevents code from being used for training
+
+### .cursorignore
+
+- ✅ Create `.cursorignore` file to exclude sensitive files
+- Block: `.env*`, `*.pem`, `*.key`, `terraform.tfstate`, `/node_modules`
+- Prevents secrets and IP from being indexed or sent to AI
+
+## Extension Security
+
+- ⚠️ Cursor does NOT verify extension signatures by default
+- ⚠️ Be extremely selective about installing extensions
+- ⚠️ Research publisher, check source code, monitor updates
+- ⚠️ Prefer extensions from verified publishers (anysphere, github, ms-vscode)
+
+## Command Review
+
+- ✅ **ALWAYS** manually review every AI-suggested command
+- ✅ Pay special attention to: `rm`, `mv`, `curl`, `wget`, `npm install`, `pip install`
+- ✅ Execute commands manually after thorough review
+- ❌ Never blindly execute AI-generated commands
+
+## Rules
+
+- ✅ **DO**: Enable Workspace Trust
+- ✅ **DO**: Disable Auto-Run Mode
+- ✅ **DO**: Enable all protection settings
+- ✅ **DO**: Use Privacy Mode for sensitive code
+- ✅ **DO**: Maintain `.cursorignore` file
+- ✅ **DO**: Review all commands before execution
+- ❌ **DON'T**: Trust Cursor's default security settings
+- ❌ **DON'T**: Install extensions without vetting
+- ❌ **DON'T**: Enable Auto-Run Mode

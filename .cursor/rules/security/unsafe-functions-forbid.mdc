@@ -1,0 +1,52 @@
+---
+description: "Guides the AI to avoid unsafe functions like eval, new Function, and child_process.exec in TypeScript/JavaScript code, suggesting safer alternatives"
+globs:
+  - "**/*.ts"
+  - "**/*.tsx"
+  - "**/*.js"
+  - "**/*.jsx"
+alwaysApply: true
+---
+
+# Policy: Avoid Unsafe Functions
+
+When generating or modifying TypeScript or JavaScript code, you MUST NOT use the following functions due to severe security risks like code injection:
+
+- `eval()`
+- `new Function()`
+- `setTimeout()` or `setInterval()` with string arguments
+- `child_process.exec()` (prefer `child_process.execFile` or `spawn` with sanitized arguments)
+- `dangerouslySetInnerHTML` in React (unless explicitly unavoidable and with sanitized input)
+
+## Requirements
+
+1. **Safer Alternatives**: Always propose safer alternatives. For dynamic execution, use dedicated sandboxing libraries. For running external commands, use `execFile` or `spawn` and never pass unsanitized user input to them.
+
+2. **Validation**: If asked to use one of these functions, explain the security risk and request confirmation, suggesting a safer path.
+
+## Examples
+
+### Invalid Code (Do Not Generate)
+
+```typescript
+// INSECURE: Using eval with user input
+const result = eval(userInput + ' + 1');
+
+// INSECURE: Using exec with a concatenated string
+const { exec } = require('child_process');
+exec('ls ' + directoryName);
+```
+
+### Valid Code (Preferred Alternatives)
+
+```typescript
+// SECURE: Using a dedicated expression parser instead of eval
+import { parse } from 'mathjs';
+const result = parse(userInput + ' + 1').evaluate();
+
+// SECURE: Using execFile to prevent shell injection
+const { execFile } = require('child_process');
+execFile('ls', [directoryName], (error, stdout, stderr) => {
+  //...
+});
+```

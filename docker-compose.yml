@@ -1,0 +1,28 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: smallworld-postgres
+    environment:
+      POSTGRES_DB: smallworld
+      POSTGRES_USER: smallworld
+      POSTGRES_PASSWORD: smallworld
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./migrations/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U smallworld"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - smallworld
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  smallworld:
+    driver: bridge
